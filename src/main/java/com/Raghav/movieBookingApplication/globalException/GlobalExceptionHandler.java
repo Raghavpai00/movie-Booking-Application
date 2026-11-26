@@ -1,0 +1,81 @@
+package com.Raghav.movieBookingApplication.globalException;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ResponseEntity<ErrorResponse> handleResponseNotFound(
+			ResourceNotFoundException ex,
+			HttpServletRequest request){
+		
+		
+		ErrorResponse errorResponse=new ErrorResponse(
+				HttpStatus.NOT_FOUND.value(),
+				HttpStatus.NOT_FOUND.getReasonPhrase(),
+				ex.getMessage(),
+				request.getRequestURI()
+				);
+		
+		return new ResponseEntity<>(
+				errorResponse,HttpStatus.NOT_FOUND
+				);
+	}
+	
+	@ExceptionHandler(BadRequestException.class)
+	public ResponseEntity<ErrorResponse> handleBadRequest(
+			BadRequestException ex,
+			HttpServletRequest request){
+		
+		ErrorResponse errorResponse=new ErrorResponse(
+			HttpStatus.BAD_REQUEST.value(),
+			HttpStatus.BAD_REQUEST.getReasonPhrase(),
+			ex.getMessage(),
+			request.getRequestURI()); 
+			
+		return new ResponseEntity<>(
+				errorResponse,HttpStatus.BAD_REQUEST
+				);
+	}
+	
+	
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<ErrorResponse> handleConflict(
+			ConflictException ex,
+			HttpServletRequest request){
+		
+		ErrorResponse errorResponse=new ErrorResponse(
+			HttpStatus.CONFLICT.value(),
+			HttpStatus.CONFLICT.getReasonPhrase(),
+			ex.getMessage(),
+			request.getRequestURI()); 
+			
+		return new ResponseEntity<>(
+				errorResponse,HttpStatus.CONFLICT
+				);
+	}
+	
+	@ExceptionHandler(Exception.class)
+	public ResponseEntity<ErrorResponse> handleException(
+			Exception ex,
+			HttpServletRequest request){
+		
+		
+		ErrorResponse errorResponse=new ErrorResponse(
+			HttpStatus.INTERNAL_SERVER_ERROR.value(),
+			HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+			ex.getMessage(),
+			request.getRequestURI()); 
+			
+		return new ResponseEntity<>(
+				errorResponse,HttpStatus.INTERNAL_SERVER_ERROR
+				);
+	}
+	
+}
