@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.Raghav.movieBookingApplication.booking.Booking;
+import com.Raghav.movieBookingApplication.globalException.ConflictException;
+import com.Raghav.movieBookingApplication.globalException.ResourceNotFoundException;
 import com.Raghav.movieBookingApplication.movie.Movie;
 import com.Raghav.movieBookingApplication.movie.MovieRepository;
 import com.Raghav.movieBookingApplication.theater.Theater;
@@ -25,10 +27,10 @@ public class ShowService {
 	
 	public Show createShow(ShowDTO showDTO) {
 		Movie movie=movieRepository.findById(showDTO.getMovieId())
-				.orElseThrow(()->new RuntimeException("no movie found for id"+showDTO.getMovieId()));
+				.orElseThrow(()->new ResourceNotFoundException("no movie found for id"+showDTO.getMovieId()));
 		
 		Theater theater=theaterRepository.findById(showDTO.getTheaterId())
-				.orElseThrow(()->new RuntimeException("no theater found for id"+showDTO.getTheaterId()));
+				.orElseThrow(()->new ResourceNotFoundException("no theater found for id"+showDTO.getTheaterId()));
 		
 		Show show=new Show();
 		show.setShowTime(showDTO.getShowTime());
@@ -47,25 +49,25 @@ public class ShowService {
 		
 		if(showListBox.isPresent()) {
 			return showListBox.get();
-		}else throw new RuntimeException("no show available for the movie");
+		}else throw new ResourceNotFoundException("no show available for the movie");
 	}
 	
 	public List<Show> getShowByTheater(Long theaterId){
 		Optional <List<Show>> listOfShowBox=showRepository.findByTheaterId(theaterId);
 		if(listOfShowBox.isPresent()) {
 			return listOfShowBox.get(); 
-		}else throw new RuntimeException("no show available for theater");
+		}else throw new ResourceNotFoundException("no show available for theater");
 	}
 	
 	public Show updateShow(Long id,ShowDTO showDTO) {
 		Show show=showRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("no show available for the id"+id));
+				.orElseThrow(() -> new ResourceNotFoundException("no show available for the id"+id));
 		
 		Movie movie=movieRepository.findById(showDTO.getMovieId())
-				.orElseThrow(()->new RuntimeException("no movie found for id"+showDTO.getMovieId()));
+				.orElseThrow(()->new ResourceNotFoundException("no movie found for id"+showDTO.getMovieId()));
 		
 		Theater theater=theaterRepository.findById(showDTO.getTheaterId())
-				.orElseThrow(()->new RuntimeException("no theater found for id"+showDTO.getTheaterId()));
+				.orElseThrow(()->new ResourceNotFoundException("no theater found for id"+showDTO.getTheaterId()));
 		
 		show.setShowTime(showDTO.getShowTime());
 		show.setPrice(showDTO.getPrice());
@@ -78,12 +80,12 @@ public class ShowService {
 	
 	public void deleteShow(Long id) {
 		if(!showRepository.existsById(id)) {
-			throw new RuntimeException("no show available for the id"+id);
+			throw new ResourceNotFoundException("no show available for the id"+id);
 		}
 		
 		List<Booking>bookings=showRepository.findById(id).get().getBookings();
 		if(!bookings.isEmpty()) {
-			throw new RuntimeException("cant delete show with existing bookings");
+			throw new ConflictException("cant delete show with existing bookings");
 		}
 		showRepository.deleteById(id);
 	}

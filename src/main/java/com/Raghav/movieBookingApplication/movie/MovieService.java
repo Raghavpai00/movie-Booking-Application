@@ -6,6 +6,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.Raghav.movieBookingApplication.globalException.ResourceNotFoundException;
+
 @Service
 public class MovieService {
 
@@ -32,14 +34,14 @@ public class MovieService {
 		Optional <List<Movie>> listOfMovieBox =movieRepository.findByGenre(genre);
 		if(listOfMovieBox.isPresent()) {
 			return listOfMovieBox.get();
-		}else throw new RuntimeException("no movie found for genre "+genre);
+		}else throw new ResourceNotFoundException("no movie found for genre "+genre);
 	}
 	
 	public List<Movie> getMoviesByLanguage(String language){
 		Optional <List<Movie>> listOfMovieBox=movieRepository.findByLanguage(language);
 		if(listOfMovieBox.isPresent()) {
 			return listOfMovieBox.get();
-		}else throw new RuntimeException("no movie found of language"+language);
+		}else throw new ResourceNotFoundException("no movie found of language"+language);
 		
 	}
 	
@@ -48,12 +50,12 @@ public class MovieService {
 		if(movieBox.isPresent()) {
 			return movieBox.get();
 			}
-		else throw new RuntimeException("no movie found of name"+title);
+		else throw new ResourceNotFoundException("no movie found of name"+title);
 	}
 	
 	public Movie updateMovie(Long id,MovieDTO movieDTO){
 		Movie movie=movieRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("no movie found for the id"+id));
+				.orElseThrow(() -> new ResourceNotFoundException("no movie found for the id"+id));
 		
 		movie.setName(movieDTO.getName());
 		movie.setDescription(movieDTO.getDescription());
@@ -67,6 +69,13 @@ public class MovieService {
 	}
 	
 	public void deleteMovie(Long id) {
+		
+		if (!movieRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "No movie found for ID: " + id
+            );
+        }
+		
 		movieRepository.deleteById(id);
 	}
 	

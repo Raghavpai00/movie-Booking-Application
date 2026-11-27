@@ -6,6 +6,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.Raghav.movieBookingApplication.globalException.ResourceNotFoundException;
+
 @Service
 public class TheaterService {
 	
@@ -32,12 +34,12 @@ public List <Theater> getTheaterByLocation(String location){
 	 
 	if(listOfTheaterBox.isPresent()) {
 		return listOfTheaterBox.get();	
-} else throw new RuntimeException("No theater found for this location");
+} else throw new ResourceNotFoundException("No theater found for this location");
 }
 
 public Theater updateTheater(Long id,TheaterDTO theaterDTO) {
 	Theater theater=theaterRepository.findById(id)
-			.orElseThrow(() -> new RuntimeException("no theater found for id "+id));
+			.orElseThrow(() -> new ResourceNotFoundException("no theater found for id "+id));
 	
 	theater.setTheaterName(theaterDTO.getTheaterName());
 	theater.setTheaterLocation(theaterDTO.getTheaterLocation());
@@ -48,6 +50,13 @@ public Theater updateTheater(Long id,TheaterDTO theaterDTO) {
 }
 
 public void deleteTheater(Long id) {
-	theaterRepository.deleteById(id);
+
+    if (!theaterRepository.existsById(id)) {
+        throw new ResourceNotFoundException(
+                "No theater found for ID: " + id
+        );
+    }
+
+    theaterRepository.deleteById(id);
 }
 }

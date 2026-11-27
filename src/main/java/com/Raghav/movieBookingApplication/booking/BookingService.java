@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.Raghav.movieBookingApplication.common.BookingStatus;
+import com.Raghav.movieBookingApplication.globalException.BadRequestException;
+import com.Raghav.movieBookingApplication.globalException.ConflictException;
+import com.Raghav.movieBookingApplication.globalException.ResourceNotFoundException;
 import com.Raghav.movieBookingApplication.show.Show;
 import com.Raghav.movieBookingApplication.show.ShowRepository;
 import com.Raghav.movieBookingApplication.user.User;
@@ -31,19 +34,19 @@ public class BookingService {
 	@Transactional
 	public Booking createBooking(BookingDTO bookingDTO) {
 		Show show=showRepository.findByIdForUpdate(bookingDTO.getShowId())
-				.orElseThrow(() -> new RuntimeException("Show not found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Show not found"));
 		
 		if(!isSeatAvailable(show.getId(),bookingDTO.getNumberOfSeats())) {
-			throw new RuntimeException("Not enough seats are available");
+			throw new ConflictException("Not enough seats are available");
 		}
 		
 		if(bookingDTO.getSeatNumbers().size() != bookingDTO.getNumberOfSeats()) {
-			throw new RuntimeException("seat numbers and number of seats must be equal");
+			throw new BadRequestException("seat numbers and number of seats must be equal");
 		}
 		validateDuplicateSeats(show.getId(),bookingDTO.getSeatNumbers());
 		
 		User user=userRepository.findById(bookingDTO.getUserId())
-								.orElseThrow(() -> new RuntimeException("User Not Found"));
+								.orElseThrow(() -> new ResourceNotFoundException("User Not Found"));
 		
 		Booking booking=new Booking();
 		booking.setUser(user);
@@ -68,10 +71,10 @@ public class BookingService {
 	
 	public Booking confirmedBookings(Long bookingId) {
 		Booking booking=bookingRepository.findById(bookingId)
-							.orElseThrow(() -> new RuntimeException("Booking not found"));
+							.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 		
 		if(booking.getBookingStatus() != BookingStatus.PENDING) {
-			throw new RuntimeException("Booking is not in pending state");
+			throw new ConflictException("Booking is not in pending state");
 		}
 		
 		//PAYMENT PROCESS
@@ -82,7 +85,7 @@ public class BookingService {
 	
 	public Booking cancelBookings(Long bookingId) {
 		Booking booking=bookingRepository.findById(bookingId)
-				.orElseThrow(()->new RuntimeException("Booking not found"));
+				.orElseThrow(()->new ResourceNotFoundException("Booking not found"));
 		
 		validateCancellation(booking);
 		
@@ -95,10 +98,10 @@ public class BookingService {
 		LocalDateTime deadLineTime=showTime.minusHours(2);
 		
 		if(LocalDateTime.now().isAfter(deadLineTime)) {
-			throw new RuntimeException("cannot cancel the booking");
+			throw new ConflictException("cannot cancel the booking");
 		}
 		if(booking.getBookingStatus()==BookingStatus.CANCELLED) {
-			throw new RuntimeException("Booking already been cancelled");
+			throw new ConflictException("Booking already been cancelled");
 		}
 	}
 	
@@ -116,7 +119,7 @@ public class BookingService {
 	
 	public boolean isSeatAvailable(Long showId,Integer numberOfSeats) {
 		Show show=showRepository.findById(showId)
-				.orElseThrow(() -> new RuntimeException("Show not found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Show not found"));
 		
 		int bookedSeats=show.getBookings().stream()
 				.filter(booking -> booking.getBookingStatus() != BookingStatus.CANCELLED)
@@ -128,7 +131,7 @@ public class BookingService {
 	
 	public void validateDuplicateSeats(Long showId,List<String> seatNumbers) {
 		Show show=showRepository.findById(showId)
-				.orElseThrow(() -> new RuntimeException("Show not found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Show not found"));
 		
 		Set<String> occupiedSeats=show.getBookings().stream()
 									  .filter(b->b.getBookingStatus() != BookingStatus.CANCELLED)
@@ -140,7 +143,7 @@ public class BookingService {
 												.collect(Collectors.toList());
 		
 		if(!duplicateSeats.isEmpty()){
-			throw new RuntimeException("Seats are already booked");
+			throw new ConflictException("Seats are already booked");
 		}
 	}
 	
